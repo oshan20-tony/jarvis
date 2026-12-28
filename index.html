@@ -210,7 +210,7 @@ h3::before{content:"# "}
 </div>
 <div class="col l"><div class="card" id="cWx"></div><div class="card" id="cAg"></div><div class="card" id="cMoney"></div></div>
 <div class="col r"><div class="card"><h4>MÚSICA</h4><div class="bars" id="bars"></div><p>NIVEL<b id="lv">—</b></p><div class="row"><button class="btn g" id="mic">🎤 MIC</button><button class="btn g" id="tab">🖥 PESTAÑA</button></div><p id="as" style="font-size:12px">Pon música y pulsa un botón</p><div id="sp"></div></div><div class="card" id="cMsg"></div><div class="card" id="cSys"></div></div>
-<div class="stage"><div class="core"><canvas id="cv" width="720" height="720"></canvas><div class="orb-t">jarvis v0.6.0</div></div></div>
+<div class="stage"><div class="core"><canvas id="cv" width="720" height="720"></canvas><div class="orb-t">jarvis v0.7.0</div></div></div>
 <div class="line"></div>
 <div id="say"><div class="u" id="su">Toca el núcleo (o pulsa Espacio) y habla</div><div class="j" id="sj"></div></div>
 
@@ -231,7 +231,7 @@ h3::before{content:"# "}
 
 <script>
 const $=s=>document.querySelector(s), KEY="jarvis.v1";
-const VER="0.6.0",LOGS=[];
+const VER="0.7.0",LOGS=[];
 function log(l,m){const x={t:Date.now(),l,m};LOGS.push(x);if(LOGS.length>300)LOGS.shift();if(window.__logHook)window.__logHook(x)}
 const DEF={precios:{saludo:"¡Hola! Gracias por escribirme 📸 Estos son mis precios:",cierre:"Si me dices la fecha, te confirmo si estoy libre 🙌",items:[{n:"EJEMPLO: Partido completo",p:"XX €",i:"fotos editadas, entrega en X días"},{n:"EJEMPLO: Fotos sueltas",p:"XX € / foto",i:"edición incluida"},{n:"EJEMPLO: Sesión de equipo",p:"XX €",i:"fotos de grupo e individuales"}]},agenda:[],hist:[],aus:{on:false,msg:"¡Hola! Ahora mismo estoy en un partido haciendo fotos 📸 En cuanto termine te contesto. ¡Gracias por la paciencia!"}};
 let S;
@@ -626,7 +626,7 @@ function startWake(){
 function stopWake(){if(wr){const r=wr;wr=null;r.onend=null;try{r.abort()}catch(e){}}}
 function onWake(t){
   const n=norm(t),m=n.match(/[jy]ar[vb]is/);
-  if(m){const c=n.slice(m.index+m[0].length).trim();heard(t);if(c.length>2)handle(c);else{armed=Date.now();say("Dime.")}}
+  if(m){const c=n.slice(m.index+m[0].length).trim();heard(t);if(c.length>2)handle(c);else{armed=Date.now();say(/hola|buenas|oye|ey/.test(n.slice(0,m.index))?"Hola. Dime.":pick(["Dime.","Aquí estoy.","Te escucho."]))}}
   else if(armed&&Date.now()-armed<8000){armed=0;heard(t);handle(n)}
 }
 
@@ -736,11 +736,12 @@ document.addEventListener("keydown",e=>{
   if(e.code==="Space"&&!e.repeat&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"")){e.preventDefault();listenOnce()}});
 dv.onclick=()=>{
   if(!SR)return say("Tu navegador no admite voz. Usa Chrome.");
-  wakeOn=!wakeOn;dv.classList.toggle("on",wakeOn);
+  wakeOn=!wakeOn;dv.classList.toggle("on",wakeOn);try{localStorage.setItem("jarvis.autovoz",wakeOn?"1":"0")}catch(e){}
   if(wakeOn){say("Escucha continua activada. Di Jarvis y tu orden.");if(!TTS)startWake()}
   else{stopWake();say("Escucha continua desactivada.")}
 };
 window.JV={handle,listen:listenOnce,state:()=>core.classList.contains("listen")?"escuchando":(wakeOn?"continua":"off"),run:async t=>{silent=true;try{await handle(t)}finally{silent=false}}};
+try{if(SR&&localStorage.getItem("jarvis.autovoz")==="1"){wakeOn=true;dv.classList.add("on");startWake();log("info","voz · escucha continua al abrir")}}catch(e){}
 })();
 
 /* ===== PALETA DE COMANDOS (Ctrl+K), CONSOLA (`), BARRA DE ESTADO, ATAJOS ===== */
