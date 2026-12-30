@@ -201,6 +201,18 @@ h3::before{content:"# "}
  .core{width:min(96vw,58vh,520px)}
  textarea,input[type=text],input[type=date],input[type=time]{font-size:16px}
 }
+
+/* chat y cerebro */
+select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;font:13px var(--mono);outline:none}
+select:focus{border-color:var(--gold)}
+#ck{-webkit-text-security:disc}
+.chk{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13px;color:var(--dim)}
+#chl{max-height:44vh;min-height:150px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.cm{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.cm.u{align-self:flex-end;background:var(--panel2);border:1px solid var(--line);color:var(--ink)}
+.cm.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.cm.t{align-self:flex-start;color:var(--faint);font:12px var(--mono)}
+@media (pointer:coarse){select{font-size:16px}}
 </style>
 </head>
 <body>
@@ -210,7 +222,7 @@ h3::before{content:"# "}
 </div>
 <div class="col l"><div class="card" id="cWx"></div><div class="card" id="cAg"></div><div class="card" id="cMoney"></div></div>
 <div class="col r"><div class="card"><h4>MÚSICA</h4><div class="bars" id="bars"></div><p>NIVEL<b id="lv">—</b></p><div class="row"><button class="btn g" id="mic">🎤 MIC</button><button class="btn g" id="tab">🖥 PESTAÑA</button></div><p id="as" style="font-size:12px">Pon música y pulsa un botón</p><div id="sp"></div></div><div class="card" id="cMsg"></div><div class="card" id="cSys"></div></div>
-<div class="stage"><div class="core"><canvas id="cv" width="720" height="720"></canvas><div class="orb-t">jarvis v0.7.0</div></div></div>
+<div class="stage"><div class="core"><canvas id="cv" width="720" height="720"></canvas><div class="orb-t">jarvis v0.8.0</div></div></div>
 <div class="line"></div>
 <div id="say"><div class="u" id="su">Toca el núcleo (o pulsa Espacio) y habla</div><div class="j" id="sj"></div></div>
 
@@ -225,13 +237,14 @@ h3::before{content:"# "}
   <button class="dk" data-w="pre"><svg viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg><b>PRECIOS</b></button>
   <button class="dk" data-w="age"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>AGENDA</b></button>
   <button class="dk" data-w="aus"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><b>AUSENTE</b></button>
+  <button class="dk" data-w="cha"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg><b>CHAT</b></button>
   <button class="dk" data-w="avi"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b>AVISOS</b><i class="bd" id="bd" hidden>0</i></button>
   <button class="dk" id="dv" title="Escucha continua: di Jarvis y tu orden"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b>VOZ</b></button>
 </nav>
 
 <script>
 const $=s=>document.querySelector(s), KEY="jarvis.v1";
-const VER="0.7.0",LOGS=[];
+const VER="0.8.0",LOGS=[];
 function log(l,m){const x={t:Date.now(),l,m};LOGS.push(x);if(LOGS.length>300)LOGS.shift();if(window.__logHook)window.__logHook(x)}
 const DEF={precios:{saludo:"¡Hola! Gracias por escribirme 📸 Estos son mis precios:",cierre:"Si me dices la fecha, te confirmo si estoy libre 🙌",items:[{n:"EJEMPLO: Partido completo",p:"XX €",i:"fotos editadas, entrega en X días"},{n:"EJEMPLO: Fotos sueltas",p:"XX € / foto",i:"edición incluida"},{n:"EJEMPLO: Sesión de equipo",p:"XX €",i:"fotos de grupo e individuales"}]},agenda:[],hist:[],aus:{on:false,msg:"¡Hola! Ahora mismo estoy en un partido haciendo fotos 📸 En cuanto termine te contesto. ¡Gracias por la paciencia!"}};
 let S;
@@ -486,6 +499,21 @@ window.JD={notify,rMsg,
   wxText:()=>WX&&WX.current?"Ahora hay "+Math.round(WX.current.temperature_2m)+" grados en "+S.cfg.city.n+", "+(WC[WX.current.weather_code]||"").toLowerCase()+". Probabilidad de lluvia hoy, "+WX.daily.precipitation_probability_max[0]+" por ciento.":"No tengo datos del tiempo ahora mismo.",
   avisosText:()=>{const u=S.notifs.filter(x=>!x.leida);return u.length?"Tienes "+u.length+(u.length>1?" avisos sin leer":" aviso sin leer")+". El último: "+u[0].titulo+".":"No tienes avisos pendientes."},
   ms:()=>WXMS,refresh:()=>{rAg();rMsg();rMoney();getWx();badge()},
+  ctx:()=>{const n=new Date(),L=[];
+    L.push("Ahora: "+n.toLocaleString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}));
+    if(WX&&WX.current){const k=WX.current,d=WX.daily;
+      L.push("Tiempo en "+S.cfg.city.n+": ahora "+Math.round(k.temperature_2m)+"° ("+(WC[k.weather_code]||"")+"), sensación "+Math.round(k.apparent_temperature)+"°, viento "+Math.round(k.wind_speed_10m)+" km/h, humedad "+k.relative_humidity_2m+"%.");
+      for(let i=0;i<4&&d.time[i];i++)L.push("Previsión "+d.time[i]+": máxima "+Math.round(d.temperature_2m_max[i])+"°, mínima "+Math.round(d.temperature_2m_min[i])+"°, probabilidad de lluvia "+d.precipitation_probability_max[i]+"%.")}
+    else L.push("Tiempo: sin datos ahora mismo.");
+    const ag=ev().filter(e=>e.end>n).slice(0,6);
+    L.push(ag.length?"Próximos partidos y eventos:\n"+ag.map(e=>"- "+e.evento+" · "+e.fecha+(e.hora?" "+e.hora:"")).join("\n"):"Agenda: sin eventos próximos.");
+    if(S.ia&&S.ia.ingresos){const [t,c]=monthTot();L.push("Ingresos este mes: "+eur(t)+" ("+c+" cobros)"+(S.meta?", meta "+eur(S.meta):"")+".")}
+    const s=S.stats;L.push("Mensajes de clientes analizados: "+(s.precio+s.fecha+s.otro)+" (precio "+s.precio+", fecha "+s.fecha+", otros "+s.otro+").");
+    const u=S.notifs.filter(x=>!x.leida);L.push(u.length?"Avisos sin leer: "+u.slice(0,5).map(x=>x.titulo).join("; ")+".":"Sin avisos pendientes.");
+    const m=window.SPX&&SPX.now();L.push(m?"Sonando en Spotify: "+m.name+" de "+(m.artists||[]).map(a=>a.name).join(", ")+".":"No suena nada en Spotify (o no está conectado).");
+    L.push("Servicios y precios: "+S.precios.items.map(i=>i.n+" "+i.p).join("; ")+".");
+    L.push("Modo ausente: "+(S.aus.on?"activado":"desactivado")+".");
+    return L.join("\n")},
   moneyText:()=>{const [t]=monthTot();return "Este mes llevas "+eur(t)+(S.meta?", el "+Math.round(t/S.meta*100)+" por ciento de tu meta":"")+"."}};
 
 /* arranque y refresco */
@@ -600,6 +628,8 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").re
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const ACK=["Claro.","Enseguida.","Marchando.","Por supuesto.","A la orden."];
 const arts=t=>(t.artists||[]).map(a=>a.name).join(" y ");
+// órdenes rápidas que se resuelven sin IA; todo lo demás va al cerebro si está conectado
+const FAST=/^(pausa|para\b|parar|stop|detente|silencio|calla|sigue|dale|play|reanuda|siguiente|salta|pasa\b|otra\b|anterior|atras|cierra|cerrar|abre|abrir|ve a|muestra|color|tema|pon\b|ponme|poner|reproduce|toca\b|quiero escuchar|enciende|apaga|prende|activa|desactiva|manten|deja\b|llevame|como llego|ruta|navega|sincroniza|cambia|restablece|quita)/;
 
 function heard(t){$("#su").textContent="« "+t+" »";$("#sj").textContent=""}
 function say(txt){
@@ -696,6 +726,7 @@ async function keepAwake(on){try{if(on){if(!navigator.wakeLock)return false;wl=a
 async function handle(raw){
   log("tú",raw);
   const t=norm(raw).replace(/^[jy]ar[vb]is /,"");let m;
+  if(window.BRAIN&&BRAIN.on()&&!FAST.test(t))return BRAIN.ask(raw,false);
   if(/^(hola|buenas|buenos dias|buenas tardes|buenas noches)\b/.test(t))return say(pick(["Buenas. Sistemas en línea.","Hola. Dime qué necesitas.","Aquí estoy."]));
   if(/gracias/.test(t))return say(pick(["Para eso estoy.","A ti.","Siempre a tu servicio."]));
   if(/\bsincroniza/.test(t)){if(!window.SYNC||SYNC.state()==="off")return say("Aún no has configurado la sincronización. Ábrela con Control K.");return SYNC.now().then(()=>say(SYNC.state()==="ok"?"Sincronizado.":"No he podido sincronizar."))}
@@ -715,8 +746,8 @@ async function handle(raw){
   if(m=t.match(/^(?:pon|ponme|poner|ponga|reproduce|reproduceme|toca|quiero escuchar|quiero oir|escuchar)\s+(?:por favor\s+)?(?:la cancion\s+|el tema\s+|el temazo\s+|la musica de\s+|musica de\s+|lo nuevo de\s+)?(.+)$/))return playSong(m[1].replace(/^de /,""));
   if(/(que (cancion|musica|suena|esta sonando|es esto)|como se llama (esta|la) cancion)/.test(t)){
     const c=window.SPX&&window.SPX.now();return say(c?"Está sonando "+c.name+", de "+arts(c)+".":"Ahora mismo no suena nada.")}
-  if(m=t.match(/\b(abre|abrir|muestra|ensename)\b.*\b(mensajes|precios|agenda|ausente|avisos)\b/)){
-    const k={mensajes:"msg",precios:"pre",agenda:"age",ausente:"aus",avisos:"avi"}[m[2]];if(typeof cur!=="undefined"&&cur===k)return;openW(k);return say(pick(ACK))}
+  if(m=t.match(/\b(abre|abrir|muestra|ensename)\b.*\b(mensajes|precios|agenda|ausente|avisos|chat)\b/)){
+    const k={mensajes:"msg",precios:"pre",agenda:"age",ausente:"aus",avisos:"avi",chat:"cha"}[m[2]];if(typeof cur!=="undefined"&&cur===k)return;openW(k);return say(pick(ACK))}
   if(/\b(cierra|cerrar)\b/.test(t)){closeW();return say(pick(ACK))}
   if(/que hora es|dime la hora/.test(t))return say("Son las "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+".");
   if(/que dia es|a que dia estamos|que fecha es/.test(t))return say("Hoy es "+new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})+".");
@@ -728,7 +759,7 @@ async function handle(raw){
   if(window.JD){if(/que tiempo|hace frio|va a llover|llueve/.test(t))return say(JD.wxText());
     if(/avisos|notificaciones/.test(t))return say(JD.avisosText());
     if(/cuanto (he )?(ganado|ingresado)|mis ingresos/.test(t))return say(JD.moneyText())}
-  say("No te he entendido. Prueba con: pon una canción, qué hora es, o abre agenda.");
+  say("No te he entendido. Prueba con: pon una canción, qué hora es, o abre agenda. Si conectas un cerebro de IA (Control K, Cerebro), podré conversar.");
 }
 
 core.onclick=listenOnce;
@@ -740,7 +771,7 @@ dv.onclick=()=>{
   if(wakeOn){say("Escucha continua activada. Di Jarvis y tu orden.");if(!TTS)startWake()}
   else{stopWake();say("Escucha continua desactivada.")}
 };
-window.JV={handle,listen:listenOnce,state:()=>core.classList.contains("listen")?"escuchando":(wakeOn?"continua":"off"),run:async t=>{silent=true;try{await handle(t)}finally{silent=false}}};
+window.JV={handle,say,listen:listenOnce,state:()=>core.classList.contains("listen")?"escuchando":(wakeOn?"continua":"off"),run:async t=>{silent=true;try{await handle(t)}finally{silent=false}}};
 try{if(SR&&localStorage.getItem("jarvis.autovoz")==="1"){wakeOn=true;dv.classList.add("on");startWake();log("info","voz · escucha continua al abrir")}}catch(e){}
 })();
 
@@ -748,7 +779,7 @@ try{if(SR&&localStorage.getItem("jarvis.autovoz")==="1"){wakeOn=true;dv.classLis
 (function(){
 const run=t=>window.JV&&JV.run(t),op=k=>()=>{if(cur!==k)openW(k)};
 const CMD=[
- ["Abrir mensajes","1",op("msg")],["Abrir precios","2",op("pre")],["Abrir agenda","3",op("age")],["Abrir ausente","4",op("aus")],["Abrir avisos","5",op("avi")],
+ ["Abrir mensajes","1",op("msg")],["Abrir precios","2",op("pre")],["Abrir agenda","3",op("age")],["Abrir ausente","4",op("aus")],["Abrir avisos","5",op("avi")],["Chat con la IA","6",op("cha")],["Cerebro: ajustes de la IA","",op("cer")],
  ["Cerrar ventana","Esc",closeW],
  ["Voz: escuchar una orden","Espacio",()=>JV.listen()],["Voz: escucha continua","",()=>$("#dv").click()],
  ["Consola","`",()=>con()],
@@ -818,7 +849,7 @@ document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();pal.classList.contains("open")?closeP():openP();return}
   if(/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"")||pal.classList.contains("open"))return;
   if(e.key==="`"){e.preventDefault();con();return}
-  const k={1:"msg",2:"pre",3:"age",4:"aus",5:"avi"}[e.key];
+  const k={1:"msg",2:"pre",3:"age",4:"aus",5:"avi",6:"cha"}[e.key];
   if(k&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&cur!==k)openW(k)});
 
 log("info","jarvis v"+VER+" iniciado");
@@ -827,9 +858,158 @@ log("info","atajos · ctrl+k paleta · ` consola · 1-5 ventanas · espacio voz"
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").then(()=>log("ok","service worker · registrado")).catch(e=>log("warn","service worker · "+e.message));
 })();
 
+
+/* ===== CEREBRO: chat con IA, personalidad, memoria y acciones ===== */
+(function(){
+const BK="jarvis.brain",CHK="jarvis.chat";
+let B=null,hist=[],busy=false;
+try{B=JSON.parse(localStorage.getItem(BK)||"null")}catch(e){}
+try{hist=JSON.parse(localStorage.getItem(CHK)||"[]")}catch(e){}
+S.ia=Object.assign({nombre:"Jarvis",usuario:"",tono:"jarvis",largo:"breve",sobre:"",extra:"",acciones:true,ingresos:false},S.ia||{});
+S.mem=S.mem||[];
+const TONOS={
+  jarvis:["Jarvis clásico","Educado, sereno e ingenioso, con un humor seco y ligero, como el Jarvis de Tony Stark. Tratas de tú."],
+  colega:["Colega","Cercano y natural, como un colega joven de confianza: serio cuando toca trabajar y con algo de gracia de vez en cuando, sin pasarte."],
+  profesional:["Profesional","Profesional, claro y directo, sin bromas."],
+  sarcastico:["Sarcástico","Ingenioso y algo sarcástico, pero siempre útil y sin faltar al respeto."],
+  coach:["Entrenador","Motivador y enérgico, como un entrenador que anima a mejorar."]};
+const PROV={
+  groq:{n:"Groq (gratis)",t:"openai",u:"https://api.groq.com/openai/v1",k:"console.groq.com/keys"},
+  openrouter:{n:"OpenRouter (modelos gratis)",t:"openai",u:"https://openrouter.ai/api/v1",k:"openrouter.ai/keys"},
+  mistral:{n:"Mistral (gratis, Europa)",t:"openai",u:"https://api.mistral.ai/v1",k:"console.mistral.ai/api-keys"},
+  claude:{n:"Claude de Anthropic (de pago)",t:"anthropic",u:"https://api.anthropic.com/v1",k:"console.anthropic.com/settings/keys"},
+  otro:{n:"Otro compatible con OpenAI",t:"openai",u:"",k:""}};
+const on=()=>!!(B&&B.key&&B.model&&B.u);
+const two=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate());
+const persist=()=>{try{localStorage.setItem(CHK,JSON.stringify(hist.slice(-40)))}catch(e){}};
+
+function system(){
+  const i=S.ia,L=[];
+  L.push("Eres "+i.nombre+", el asistente personal"+(i.usuario?" de "+i.usuario:"")+". Hablas siempre en español.");
+  L.push("Personalidad: "+TONOS[i.tono][1]+(i.extra?" "+i.extra:""));
+  if(i.sobre)L.push("Sobre tu usuario: "+i.sobre);
+  if(S.mem.length)L.push("Cosas que recuerdas de él:\n- "+S.mem.join("\n- "));
+  L.push("Estilo: "+(i.largo==="breve"?"respuestas muy cortas, de 1 o 2 frases":i.largo==="normal"?"respuestas de 2 a 4 frases":"respuestas más detalladas cuando haga falta")+". Tus respuestas se leen en voz alta: sin markdown, sin listas con símbolos y sin emojis.");
+  L.push("Honestidad: usa solo los datos del contexto. Si no lo sabes o no tienes acceso, dilo claramente y no inventes. No tienes acceso a Instagram, TikTok ni a internet, salvo lo que aparece en el contexto.");
+  L.push("Funciones de esta aplicación: conversar por chat y por voz; música de Spotify (poner canciones, pausa, siguiente, anterior); agenda de partidos; precios y respuestas automáticas a clientes; ingresos; tiempo; avisos y recordatorios de partidos; modo ausente; cambiar el color del tema; en el móvil, linterna y abrir apps; sincronización entre móvil y ordenador.");
+  if(i.acciones)L.push("Puedes actuar escribiendo etiquetas al final de tu respuesta; el usuario no las ve ni las oye. Úsalas solo cuando te pida algo que las necesite:\n[[cmd:orden]] ejecuta una orden de la app. Órdenes válidas: pon <canción y artista>, pausa, sigue, siguiente, anterior, abre mensajes|precios|agenda|ausente|avisos|chat, cierra, color <nombre>, activa el modo ausente, desactiva el modo ausente, enciende la linterna, apaga la linterna, abre instagram|tiktok|whatsapp|spotify|youtube|mapas, ruta a <sitio>, sincroniza.\n[[partido:evento|AAAA-MM-DD|HH:MM]] añade un evento a la agenda.\n[[ingreso:cantidad|concepto]] apunta un cobro de hoy.\n[[recordar:dato]] guarda un dato importante sobre el usuario para el futuro.\n[[aviso:título|texto]] crea un aviso.");
+  L.push("Contexto actual de la aplicación:\n"+JD.ctx());
+  return L.join("\n\n");
+}
+function msgsFrom(h){const o=[];h.forEach(m=>{const role=m.r==="u"?"user":"assistant";if(o.length&&o[o.length-1].role===role)o[o.length-1].content+="\n"+m.t;else o.push({role,content:m.t})});while(o.length&&o[0].role!=="user")o.shift();return o}
+
+async function chatRaw(sys,msgs,max,cfg){
+  const b=cfg||B,ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);
+  try{
+    let r;
+    if(b.t==="anthropic")r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ctl.signal,headers:{"x-api-key":b.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"},body:JSON.stringify({model:b.model,max_tokens:max||500,system:sys,messages:msgs})});
+    else r=await fetch(b.u.replace(/\/+$/,"")+"/chat/completions",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+b.key},body:JSON.stringify({model:b.model,temperature:.6,max_tokens:max||500,messages:[{role:"system",content:sys},...msgs]})});
+    const t=await r.text();let j={};try{j=JSON.parse(t)}catch(e){}
+    if(!r.ok)throw new Error("HTTP "+r.status+" "+String((j.error&&(j.error.message||j.error))||t).slice(0,160));
+    const out=b.t==="anthropic"?(j.content||[]).map(x=>x.text||"").join(""):((j.choices||[])[0]||{message:{}}).message.content||"";
+    return out.replace(/<think>[\s\S]*?<\/think>/g,"").trim();
+  }finally{clearTimeout(to)}
+}
+async function listModels(b){
+  const h=b.t==="anthropic"?{"x-api-key":b.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}:{Authorization:"Bearer "+b.key};
+  const r=await fetch(b.u.replace(/\/+$/,"")+"/models",{headers:h});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error("HTTP "+r.status+" "+String((j.error&&(j.error.message||j.error))||"").slice(0,120));
+  let ids=(j.data||j.models||[]).map(x=>x.id||x.name).filter(Boolean);
+  ids=ids.filter(x=>!/whisper|tts|guard|embed|moderation|orpheus|image|audio|vision-preview|rerank/i.test(x));
+  if(/openrouter/.test(b.u)){const f=ids.filter(x=>/:free$/.test(x));if(f.length)ids=f}
+  return ids.sort();
+}
+function parse(t){const acts=[];let d=t.replace(/\[\[(\w+):([^\]]*)\]\]/g,(_,k,v)=>{acts.push([k.toLowerCase(),v.trim()]);return""});
+  d=d.replace(/[*#`]+/g,"").replace(/\s+/g," ").trim();return{decir:d||(acts.length?"Hecho.":"…"),acts}}
+async function acts(list){
+  if(!S.ia.acciones)return;
+  for(const [k,v] of list.slice(0,4)){
+    try{
+      if(k==="cmd")await JV.run(v);
+      else if(k==="partido"){const [e,f,h]=v.split("|").map(x=>(x||"").trim());
+        if(e&&/^\d{4}-\d{2}-\d{2}$/.test(f)){S.agenda.push({fecha:f,hora:/^\d{1,2}:\d{2}$/.test(h)?h.padStart(5,"0"):"",evento:e});save();JD.refresh();log("ok","cerebro · partido añadido · "+e)}}
+      else if(k==="ingreso"){const [c,t]=v.split("|"),n=parseFloat(String(c).replace(",","."));
+        if(n){S.ing.push({f:iso(new Date()),m:n,c:(t||"").trim()});save();JD.refresh();log("ok","cerebro · ingreso apuntado · "+n)}}
+      else if(k==="recordar"){if(v&&!S.mem.includes(v)){S.mem.push(v);S.mem=S.mem.slice(-40);save();log("ok","cerebro · recuerdo guardado")}}
+      else if(k==="aviso"){const [a,b]=v.split("|");JD.notify("sys",(a||"Aviso").trim(),(b||"").trim())}
+    }catch(e){log("err","cerebro · acción "+k+" · "+e.message)}
+  }
+}
+async function ask(raw,fromChat){
+  if(!on()||busy)return"";
+  busy=true;hist.push({r:"u",t:raw});hist=hist.slice(-40);paint(true);
+  if(!fromChat)$("#sj").textContent="…";
+  let reply="",list=[];
+  try{
+    const p=parse(await chatRaw(system(),msgsFrom(hist.slice(-13))));
+    reply=p.decir;list=p.acts;hist.push({r:"a",t:reply})
+  }catch(e){reply="No he podido hablar con mi cerebro. "+e.message;log("err","cerebro · "+e.message)}
+  busy=false;persist();paint(false);
+  if(fromChat)log("jarvis",reply);else JV.say(reply);
+  await acts(list);
+  return reply}
+
+/* ventana de chat */
+function paint(thinking){
+  const el=$("#chl");if(!el)return;
+  el.innerHTML=hist.slice(-30).map(m=>'<div class="cm '+m.r+'">'+esc(m.t)+"</div>").join("")+(thinking?'<div class="cm t">pensando…</div>':"");
+  el.scrollTop=el.scrollHeight}
+function wChat(b){
+  b.innerHTML=(on()?"":'<p class="dim">Aún no tengo cerebro. Conecta uno en <b>ajustes</b> (hay opciones gratis) y podré conversar contigo.</p>')
+   +'<div id="chl"></div><div class="row"><input type="text" id="chi" placeholder="Escríbele a '+esc(S.ia.nombre)+'…" autocomplete="off" style="flex:1;width:auto"><button class="btn" id="chs" style="margin:0">enviar</button></div>'
+   +'<div class="row" style="margin-top:8px"><button class="btn g" id="chv" style="margin:0">hablar</button><button class="btn g" id="chc" style="margin:0">ajustes</button><button class="btn g" id="chx" style="margin:0">borrar chat</button></div>';
+  paint(false);
+  const send=()=>{const i=$("#chi"),t=i.value.trim();if(!t)return;i.value="";if(!on()){openW("cer");return}ask(t,true)};
+  $("#chs").onclick=send;$("#chi").onkeydown=e=>{if(e.key==="Enter")send()};
+  $("#chv").onclick=()=>{closeW();JV.listen()};
+  $("#chc").onclick=()=>openW("cer");
+  $("#chx").onclick=()=>{hist=[];persist();paint(false)};
+}
+
+/* ventana de ajustes del cerebro */
+function wCer(b){
+  const i=S.ia,bp=(B&&B.prov)||"groq";
+  const sel=(id,o,c)=>'<select id="'+id+'">'+o.map(x=>'<option value="'+x[0]+'"'+(x[0]===c?" selected":"")+">"+esc(x[1])+"</option>").join("")+"</select>";
+  const gap='<div style="height:8px"></div>';
+  b.innerHTML='<p class="dim">Conecta un modelo de IA para que converse, tenga personalidad y sepa lo que hay en tu panel. Lo que le preguntes y el contexto (agenda, tiempo…) se envía al proveedor que elijas. Tu clave se queda solo en este dispositivo.</p>'
+  +'<h3>cerebro</h3>'+sel("cp",Object.keys(PROV).map(k=>[k,PROV[k].n]),bp)+gap
+  +'<input type="text" id="cu" placeholder="URL base" value="'+esc(B?B.u:PROV[bp].u)+'">'+gap
+  +'<input type="text" id="ck" autocomplete="off" placeholder="Clave de API" value="'+esc(B?B.key:"")+'">'
+  +'<p class="dim" id="chelp"></p>'
+  +'<div class="row"><select id="cm" style="flex:1;width:auto">'+(B&&B.model?"<option>"+esc(B.model)+"</option>":'<option value="">(carga los modelos)</option>')+'</select><button class="btn g" id="cld" style="margin:0">cargar modelos</button></div>'
+  +'<h3>personalidad</h3><div class="row"><input type="text" id="cn" placeholder="Nombre del asistente" style="flex:1;width:auto" value="'+esc(i.nombre)+'"><input type="text" id="cus" placeholder="Cómo te llama" style="flex:1;width:auto" value="'+esc(i.usuario)+'"></div>'+gap
+  +'<div class="row"><div style="flex:1">'+sel("ct",Object.keys(TONOS).map(k=>[k,TONOS[k][0]]),i.tono)+'</div><div style="flex:1">'+sel("cg",[["breve","Respuestas breves"],["normal","Normales"],["largo","Detalladas"]],i.largo)+"</div></div>"+gap
+  +'<textarea id="cso" placeholder="Cosas que debe saber de ti (estudios, trabajo, gustos…)">'+esc(i.sobre)+'</textarea>'+gap
+  +'<textarea id="cex" placeholder="Instrucciones extra para su forma de ser (opcional)">'+esc(i.extra)+'</textarea>'
+  +'<label class="chk"><input type="checkbox" id="cac"'+(i.acciones?" checked":"")+'> puede ejecutar acciones (música, agenda, ingresos…)</label>'
+  +'<label class="chk"><input type="checkbox" id="cin"'+(i.ingresos?" checked":"")+'> puede ver mis ingresos del mes</label>'
+  +'<h3>memoria</h3><div id="cmem"></div>'
+  +'<div class="row"><button class="btn" id="csv">guardar</button><button class="btn g" id="ctt">probar</button><button class="btn g" id="cbm">borrar memoria</button></div><p class="dim" id="cst"></p>';
+  const st=t=>{$("#cst").textContent=t};
+  const help=()=>{const p=PROV[$("#cp").value];$("#chelp").textContent=p.k?"Consigue tu clave en "+p.k:""};help();
+  const mem=()=>{$("#cmem").innerHTML=S.mem.length?S.mem.map((m,k)=>'<div class="ev"><span>'+esc(m)+'</span><button class="x" data-d="'+k+'">✕</button></div>').join(""):'<p class="dim">Aún no recuerda nada. Puedes decirle «recuerda que…».</p>';
+    $("#cmem").querySelectorAll("[data-d]").forEach(x=>x.onclick=()=>{S.mem.splice(+x.dataset.d,1);save();mem()})};mem();
+  const form=()=>{const p=$("#cp").value;return{prov:p,t:PROV[p].t,u:$("#cu").value.trim(),key:$("#ck").value.trim(),model:$("#cm").value}};
+  $("#cp").onchange=()=>{$("#cu").value=PROV[$("#cp").value].u;help()};
+  $("#cld").onclick=async()=>{const f=form();if(!f.u||!f.key)return st("Pon la clave primero.");st("Cargando modelos…");
+    try{const ids=await listModels(f);$("#cm").innerHTML=ids.map(x=>"<option"+(x===(B&&B.model)?" selected":"")+">"+esc(x)+"</option>").join("");st(ids.length+" modelos. Elige uno y pulsa probar.")}catch(e){st("Error: "+e.message)}};
+  $("#ctt").onclick=async()=>{const f=form();if(!f.u||!f.key||!f.model)return st("Faltan datos: clave y modelo.");st("Probando…");
+    try{st("Respuesta: "+await chatRaw("Eres un asistente. Responde en una frase corta en español.",[{role:"user",content:"Salúdame y dime que funcionas."}],80,f))}catch(e){st("Error: "+e.message)}};
+  $("#csv").onclick=()=>{const f=form();
+    if(f.u&&f.key&&f.model){B=f;try{localStorage.setItem(BK,JSON.stringify(B))}catch(e){}}
+    S.ia=Object.assign(S.ia,{nombre:$("#cn").value.trim()||"Jarvis",usuario:$("#cus").value.trim(),tono:$("#ct").value,largo:$("#cg").value,sobre:$("#cso").value.trim(),extra:$("#cex").value.trim(),acciones:$("#cac").checked,ingresos:$("#cin").checked});
+    save();log("ok","cerebro · ajustes guardados"+(on()?" · "+B.model:""));st(on()?"Guardado. Ya puedes hablar con "+S.ia.nombre+".":"Guardado. Falta elegir modelo y clave para conectar el cerebro.")};
+  $("#cbm").onclick=()=>{S.mem=[];save();mem()};
+}
+W.cha=["CHAT",wChat];W.cer=["CEREBRO",wCer];
+window.BRAIN={on,ask};
+if(on())log("ok","cerebro · "+B.model);
+})();
+
 /* ===== SINCRONIZACIÓN ENTRE DISPOSITIVOS (Supabase, solo con fetch) ===== */
 (function(){
-const CK="jarvis.sync",KEYS=["precios","agenda","ing","meta","aus","stats","hist"];
+const CK="jarvis.sync",KEYS=["precios","agenda","ing","meta","aus","stats","hist","ia","mem"];
 let C=null,st="off",last=0,err="",timer=null,lastSig="",applying=false,busy=false;
 try{C=JSON.parse(localStorage.getItem(CK)||"null")}catch(e){}
 const b64=s=>btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
